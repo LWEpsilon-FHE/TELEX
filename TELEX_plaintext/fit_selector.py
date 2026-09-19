@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from evaluate import generate_candidates
-from runtime import numeric_answer
+from answers import answers_equal, numeric_answer
 from selector import fit_selector, scores, tune_delta_threshold
 
 
@@ -50,7 +50,7 @@ def main():
     for name in ("hp", "l2c"):
         for index, row in enumerate(predictions[name]):
             gold = numeric_answer(cache["answer"][index])
-            row["correct"] = gold is not None and row["pred"] == gold
+            row["correct"] = answers_equal(row["pred"], gold)
     parts = (predictions["hp"], predictions["l2c"], features["hp"], features["l2c"])
     selector = fit_on_development(parts, args.fit_size)
     (args.bundle / "selector.json").write_text(json.dumps(selector, indent=2) + "\n")

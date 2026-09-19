@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import re
 from types import SimpleNamespace
 
 os.environ.setdefault("USE_TF", "0")
@@ -12,6 +11,7 @@ from peft import PeftModel
 from safetensors import safe_open
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+from answers import numeric_answer
 from core import InterlatActor, generate_batch, init_added_token_embeddings
 from scoring import (
     build_latent_batch,
@@ -21,11 +21,6 @@ from scoring import (
     tok,
 )
 from selector import frozen_scores
-
-
-def numeric_answer(text):
-    numbers = re.findall(r"-?\d+\.?\d*", str(text).replace(",", ""))
-    return float(numbers[-1]) if numbers else None
 
 
 class Branch:

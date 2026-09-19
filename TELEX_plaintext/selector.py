@@ -10,6 +10,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from answers import answers_equal
+
 RICH_KEYS = [
     "matched_avg_logp",
     "zero_avg_logp",
@@ -97,7 +99,10 @@ def pair_features(base: Dict[str, Any], cand: Dict[str, Any]) -> List[float]:
     bpred = finite_float(base.get("pred"))
     cpred = finite_float(cand.get("pred"))
     agree = (
-        math.isfinite(bpred) and math.isfinite(cpred) and (abs(bpred - cpred) <= 1e-06)
+        answers_equal(base.get("pred"), cand.get("pred"))
+        or math.isfinite(bpred)
+        and math.isfinite(cpred)
+        and (abs(bpred - cpred) <= 1e-06)
     )
     return bf + cf + [c - b for (b, c) in zip(bf, cf)] + [float(agree)]
 

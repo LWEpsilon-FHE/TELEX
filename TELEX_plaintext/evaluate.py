@@ -4,7 +4,8 @@ from pathlib import Path
 
 import torch
 
-from runtime import Branch, choose_candidate, numeric_answer
+from answers import answers_equal, numeric_answer
+from runtime import Branch, choose_candidate
 
 
 def generate_candidates(bundle, base_model, cache, device="cpu", limit=None):
@@ -53,13 +54,14 @@ def main():
             {
                 "index": i,
                 "question": cache["question"][i],
+                "gold_text": cache["answer"][i],
                 "gold": gold,
                 "hp": predictions["hp"][i],
                 "l2c": predictions["l2c"][i],
                 "selected": name,
                 "score": score,
                 "prediction": chosen["pred"],
-                "correct": gold is not None and chosen["pred"] == gold,
+                "correct": answers_equal(chosen["pred"], gold),
             }
         )
     summary = {
@@ -67,8 +69,7 @@ def main():
         "selector_accuracy": sum(r["correct"] for r in rows) / count,
         **{
             f"{name}_accuracy": sum(
-                r[name]["pred"] is not None and r[name]["pred"] == r["gold"]
-                for r in rows
+                answers_equal(r[name]["pred"], r["gold"]) for r in rows
             )
             / count
             for name in ("hp", "l2c")
