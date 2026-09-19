@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Requires CMake 3.22+, CUDA 11.8+, a CUDA GPU, NTL and GMP; Phantom is bundled.
+Requires CMake 3.22+, CUDA 11.8+, a CUDA GPU, NTL, GMP, PhantomFHE.
 
 ```bash
 sudo apt install cmake g++ libntl-dev libgmp-dev
@@ -15,18 +15,14 @@ Use your GPU architecture, `CUDACXX=/path/to/nvcc` if needed, and `-DTELEX_USE_G
 ## 2. How to run
 
 ```bash
-./build/bin/telex_gpu_e2e --profile target --layers 1 --steps 6 --threads 2 --device 0 --helpers 1,2
-TELEX_BOOTSTRAP_KEY_STORAGE=host ./build/bin/telex_gpu_e2e --profile target --layers 1 --steps 6 --threads 2
-./build/bin/telex_gpu_e2e --profile small --layers 1 --steps 6 --threads 2
-ctest --test-dir build --output-on-failure
+./build/bin/telex_gpu_e2e --profile target --layers 28 --steps 5 --threads 2 --device 0 --helpers 1,2
 ```
-
-## 3. Parameters
-
-- `--profile target`: LLaMA-3.2-3B shapes, repeating synthetic BSGS weights, setup-preencoded projections; requires high-memory GPUs.
-- `--profile small`: every stage and real bootstrap at reduced, non-secure correctness parameters; exact plaintext checks and online encoding. Add `--preencode` to check setup encoding too.
-- `--layers 1 --steps 1..6`: one transformer layer with connected encrypted hidden states and persistent KV tails, not a 28-layer run.
-- `--threads 1|2|4`, `--device N`, `--helpers 1,2`: application workers/device and optional bootstrap GPUs.
-- `TELEX_BOOTSTRAP_KEY_STORAGE=host|device`: host RAM or GPU evaluation keys; defaults to host without helpers and device with helpers. Active ciphertexts/scratch remain on GPU.
-
-Both target modes exclude setup/validation; execution time includes host key transfers or auxiliary-GPU communication. Host mode is slower and still requires substantial GPU/host memory.
+This run includes ** 28 layers x 5 steps ** for the server model Llama3.2-3B with latent reasoning. If you have more than 3 GPUs, you can use this command for faster reproduction with auxiliary GPUs for data storage to avoid data transmission between host memory and GPU memory; computation only executes on the first GPU.
+```bash
+TELEX_BOOTSTRAP_KEY_STORAGE=host ./build/bin/telex_gpu_e2e --profile target --layers 28 --steps 5 --threads 2
+```
+Optionally, this run includes ** 28 layers x 5 steps ** with host memory and 1 GPU.
+```bash
+./build/bin/telex_gpu_e2e --profile small --layers 1 --steps 5 --threads 2
+```
+This is a quick test including 1 layer x 5 steps.
