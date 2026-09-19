@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Requires CMake 3.22+, CUDA 11.8+, NTL and GMP; PhantomFHE is bundled. Target runs require high-memory GPUs and substantial host RAM.
+For Linux, install CMake 3.22+, CUDA 11.8+, NTL, GMP and PhantomFHE.
 
 ```bash
 sudo apt install cmake g++ libntl-dev libgmp-dev
@@ -17,18 +17,16 @@ Use your GPU architecture, `CUDACXX=/path/to/nvcc` if needed, and `-DTELEX_USE_G
 ```bash
 ./build/bin/telex_gpu_e2e --profile target --layers 28 --steps 5 --threads 2 --device 0 --helpers 1,2
 ```
-This runs 28 layers × 5 steps with Llama-3.2-3B dimensions. GPU 0 executes the transformer stages; GPUs 1 and 2 execute bootstrap and prepare plaintexts.
+This run includes **28 layers x 5 steps** for the server model Llama3.2-3B with latent reasoning. If you have more than 3 GPUs, you can use this command to speed up reproduction by using auxiliary GPUs for data storage, avoiding data transmission between host and GPU memory; computation runs only on the first GPU.
 
 ```bash
 TELEX_BOOTSTRAP_KEY_STORAGE=host ./build/bin/telex_gpu_e2e --profile target --layers 28 --steps 5 --threads 2
 ```
-This runs the same 28 layers × 5 steps on one GPU with host-backed evaluation keys.
-
-Synthetic weights use public output/down scaling `1/layers`; every layer is computed. KV tails default to ciphertext-preserving host paging; timing excludes setup/validation and includes all key/KV transfers.
+Optionally, this run includes **28 layers x 5 steps** with host memory and 1 GPU.
 
 ### Quick test
 
 ```bash
 ./build/bin/telex_gpu_e2e --profile small --layers 1 --steps 5 --threads 2
 ```
-One layer × 5 steps with exact plaintext checks at reduced, non-secure correctness parameters.
+This is a quick test including 1 layer x 5 steps.
