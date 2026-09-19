@@ -1,0 +1,4 @@
+This code includes adaptations of SIM-CoT and CODI components under Apache-2.0.
+Upstream: https://github.com/InternLM/SIM-CoT
+The original license is retained in LICENSE. Pretrained models and datasets are
+not relicensed by this source release; their respective provider terms apply.
