@@ -72,8 +72,8 @@ std::vector<seal::Ciphertext> decode_layer_forward(
     seal::SEALContext &context, const seal::RelinKeys &relin_keys,
     const seal::GaloisKeys &galois_keys, he::Bootstrapper &bootstrapper,
     std::size_t bootstrap_workers) {
-  if (state.key_cache.size() != params.num_kv_heads ||
-      state.value_cache.size() != params.num_kv_heads)
+  if (!state.prefix || state.prefix->key_cache.size() != params.num_kv_heads ||
+      state.prefix->value_cache.size() != params.num_kv_heads)
     throw std::invalid_argument("One prefix cache per KV head is required");
   const auto &scaling = artifacts.scaling;
   const double scale = hidden.front().scale();
@@ -118,8 +118,8 @@ std::vector<seal::Ciphertext> decode_layer_forward(
       branches.push_back(attention::vector_branch(qkv.query[h], qkv.key[kv],
           qkv.value[kv], context, params, relin_keys, galois_keys, vbias, root));
       const auto expanded = attention::expand_query_head(qkv.query[h], context, params, galois_keys);
-      branches.push_back(attention::cache_branch(expanded, state.key_cache[kv],
-          state.value_cache[kv], context, params, relin_keys, galois_keys, cbias, root));
+      branches.push_back(attention::cache_branch(expanded, state.prefix->key_cache[kv],
+          state.prefix->value_cache[kv], context, params, relin_keys, galois_keys, cbias, root));
       attention_heads[h] = attention::merge_normalize(std::move(branches), context, params, relin_keys);
     } catch (...) { errors[h] = std::current_exception(); }
   }

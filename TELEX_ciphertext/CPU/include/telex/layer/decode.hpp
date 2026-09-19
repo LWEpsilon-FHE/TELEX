@@ -5,6 +5,7 @@
 #include "telex/nonlinear/silu.hpp"
 
 #include <array>
+#include <memory>
 #include <vector>
 
 namespace telex::layer {
@@ -28,9 +29,13 @@ struct PackedKvToken {
   std::vector<seal::Ciphertext> key, value;
 };
 
-struct DecodeState {
+struct PrefixKvCache {
   // Per KV head, then feature; invalid prefix slots contain encrypted zeros.
   std::vector<std::vector<seal::Ciphertext>> key_cache, value_cache;
+};
+
+struct DecodeState {
+  std::shared_ptr<const PrefixKvCache> prefix;
   std::size_t valid_prefix_tokens{};
   std::vector<PackedKvToken> tail;
 };

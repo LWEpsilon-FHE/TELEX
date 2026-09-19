@@ -47,7 +47,7 @@ namespace seal
             size_t current_weight = 0;
 
             RandomToStandardAdapter engine(prng);
-            uniform_int_distribution<uint64_t> dist(0, 1), dist_non_zero_position(0, coeff_count);
+            uniform_int_distribution<uint64_t> dist(0, 1), dist_non_zero_position(0, coeff_count - 1);
 
             SEAL_ITERATE(iter(destination), coeff_count, [&](auto &I) {
                 SEAL_ITERATE(
