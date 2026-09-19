@@ -39,17 +39,17 @@ struct ModelParams {
 };
 
 struct TransformerLayerWeights {
-    Matrix W_q;       // [hidden_size, hidden_size]
-    Matrix W_k;       // [num_kv_heads * head_size, hidden_size]
-    Matrix W_v;       // [num_kv_heads * head_size, hidden_size]
-    Matrix W_o;       // [hidden_size, hidden_size]
+    Matrix W_q;
+    Matrix W_k;
+    Matrix W_v;
+    Matrix W_o;
 
-    Matrix W_gate;    // [intermediate_size, hidden_size]
-    Matrix W_up;      // [intermediate_size, hidden_size]
-    Matrix W_down;    // [hidden_size, intermediate_size]
+    Matrix W_gate;
+    Matrix W_up;
+    Matrix W_down;
 
-    std::vector<double> input_norm;      // [hidden_size]
-    std::vector<double> post_attn_norm;  // [hidden_size]
+    std::vector<double> input_norm;
+    std::vector<double> post_attn_norm;
 
     TransformerLayerWeights() = default;
 

@@ -37,9 +37,6 @@ Matrix make_mock_linear_weight(std::size_t output_size,
   Matrix weight(
       output_size, std::vector<double>(input_size, 0.0));
 
-  // Uniform samples in [-sqrt(3 / input_size), sqrt(3 / input_size)]
-  // have variance 1 / input_size. This keeps later module outputs bounded
-  // while preserving an asymmetric [out][in] pattern for layout tests.
   const double scale =
       std::sqrt(3.0 / static_cast<double>(input_size));
   for (std::size_t output = 0; output < output_size; ++output) {
@@ -55,8 +52,6 @@ std::vector<double> make_mock_norm_weight(std::size_t size,
                                           std::uint64_t seed) {
   std::vector<double> weight(size, 1.0);
   for (std::size_t index = 0; index < size; ++index) {
-    // Keep RMSNorm weights close to their usual identity initialization while
-    // making feature-order mistakes visible.
     weight[index] += 0.01 * mock_signed_unit(index, 0, seed);
   }
   return weight;

@@ -22,7 +22,6 @@ std::vector<seal::Ciphertext> batch_vector_encode_encrypt_sequence(
     const seal::PublicKey &public_key,
     double scale);
 
-// [128,] --each element repeats bsz times--> [128*bsz,], 128*bsz <= slot_count
 std::vector<double> batch_matrix_encode(
     const std::vector<double>& input,
     std::size_t bsz

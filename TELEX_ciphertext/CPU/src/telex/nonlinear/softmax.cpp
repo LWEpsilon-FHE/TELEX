@@ -17,11 +17,8 @@ namespace telex::nonlinear {
         CKKSEncoder encoder(context);
         Evaluator evaluator(context, encoder);
 
-
-        // compute inv(u)
         seal::Ciphertext inv_u = he::inverse(u, context, relin_keys, 4);
 
-        // compute l * inv(u)
         evaluator.mod_switch_to_inplace(l, inv_u.parms_id());
         seal::Ciphertext output;
         evaluator.multiply(l, inv_u, output);

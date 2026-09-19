@@ -25,11 +25,6 @@ namespace {
 constexpr double kScaleRelativeTolerance = 1.0e-3;
 
 int thread_count_for(std::size_t work_items) {
-  // Attention heads are the preferred unit of parallelism in the complete
-  // decode path.  If a caller is already scheduling independent heads in an
-  // OpenMP team, keep the feature-level kernels serial.  Besides avoiding
-  // oversubscription when nested OpenMP is enabled, this prevents every head
-  // from allocating omp_get_max_threads() large ciphertext partials.
   if (omp_in_parallel()) {
     return 1;
   }

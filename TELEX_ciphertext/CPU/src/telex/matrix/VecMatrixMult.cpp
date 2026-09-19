@@ -20,7 +20,6 @@ namespace telex::vector {
 
 using namespace seal;
 
-
 seal::Ciphertext VecCipherVectorMult_single_head(
     const seal::Ciphertext &enc_vec_0,
     const seal::Ciphertext &enc_vec_1,
@@ -32,20 +31,17 @@ seal::Ciphertext VecCipherVectorMult_single_head(
     CKKSEncoder encoder(context);
     Evaluator evaluator(context, encoder);
 
-    // Multiply the two encrypted vectors.
     seal::Ciphertext temp;
     evaluator.multiply(enc_vec_0, enc_vec_1, temp);
     evaluator.relinearize_inplace(temp, relin_keys);
     evaluator.rescale_to_next_inplace(temp);
 
     seal::Ciphertext output;
-    // Rotate and merge the result to get the final output.
     output = RotateMerge(temp, context, model_params, galois_keys);
 
     return output;
 
 }
-
 
 seal::Plaintext encode_bsgs_diagonal(
     const std::vector<double> &diagonal,
@@ -424,7 +420,7 @@ std::vector<seal::Ciphertext> VecPlainMatrixMult_diag_bsgs(
         throw std::invalid_argument(
             "CKKS slot count must be divisible by the batch size.");
     }
-    const std::size_t block_size = slot_count / model_params.bsz; // 128
+    const std::size_t block_size = slot_count / model_params.bsz;
     const BsgsDiagonalCache diagonal_cache =
         make_bsgs_diagonal_cache(weight_matrix, block_size);
     return VecPlainMatrixMult_diag_bsgs(

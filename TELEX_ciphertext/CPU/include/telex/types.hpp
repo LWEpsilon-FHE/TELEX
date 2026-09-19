@@ -12,12 +12,10 @@ using Tensor3D = he::Tensor3D;
 using Matrix = std::vector<std::vector<double>>;
 
 struct ModelParams {
-    // ----- runtime parameters -----
     std::size_t bsz{};
     std::size_t pre_fill_sequence_length{};
     std::size_t num_col{};
 
-    // ----- model architecture -----
     std::size_t hidden_size{};
     std::size_t intermediate_size{};
     std::size_t num_layers{};
@@ -29,11 +27,9 @@ struct ModelParams {
     std::size_t vocab_size{};
     std::size_t max_position_embeddings{};
 
-    // ----- normalization / RoPE -----
     double rms_norm_eps{};
     double rope_theta{};
 
-    // Llama 3.x RoPE scaling
     double rope_scaling_factor{};
     double rope_low_freq_factor{};
     double rope_high_freq_factor{};
@@ -43,20 +39,17 @@ struct ModelParams {
 };
 
 struct TransformerLayerWeights {
-    // Attention
-    Matrix W_q;       // [3072, 3072]
-    Matrix W_k;       // [1024, 3072]
-    Matrix W_v;       // [1024, 3072]
-    Matrix W_o;       // [3072, 3072]
+    Matrix W_q;
+    Matrix W_k;
+    Matrix W_v;
+    Matrix W_o;
 
-    // SwiGLU MLP
-    Matrix W_gate;    // [8192, 3072]
-    Matrix W_up;      // [8192, 3072]
-    Matrix W_down;    // [3072, 8192]
+    Matrix W_gate;
+    Matrix W_up;
+    Matrix W_down;
 
-    // RMSNorm
-    std::vector<double> input_norm;      // [3072]
-    std::vector<double> post_attn_norm;  // [3072]
+    std::vector<double> input_norm;
+    std::vector<double> post_attn_norm;
 
     TransformerLayerWeights(
         const ModelParams &params,
@@ -64,8 +57,6 @@ struct TransformerLayerWeights {
 };
 
 struct ModelWeights {
-    // Mock mode initializes one layer with deterministic, non-uniform weights
-    // for single-layer development and layout verification.
     std::vector<TransformerLayerWeights> layers;
 
     ModelWeights(

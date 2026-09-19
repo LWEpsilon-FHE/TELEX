@@ -24,9 +24,6 @@ struct BootstrapBarrierResult {
   double maximum_input_scale{};
 };
 
-// Runs the production bootstrap_3 primitive on one independent ciphertext
-// barrier. Input validation, input copies, output commit, and output validation
-// are outside ParallelBootstrapResult::timing.wall_seconds.
 [[nodiscard]] BootstrapBarrierResult bootstrap_3_refresh(
     he::Bootstrapper &bootstrapper,
     const std::vector<seal::Ciphertext> &inputs,

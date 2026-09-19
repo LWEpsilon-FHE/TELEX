@@ -84,8 +84,6 @@ PackedRmsLayout validate_packed_rms_input(
 
 } // namespace
 
-// Input X uses one ciphertext per hidden feature. Each feature value is
-// repeated at slot = sequence * batch_size + batch.
 std::vector<seal::Ciphertext> input_RMSNorm(
     std::vector<seal::Ciphertext> &enc_x,
     seal::SEALContext &context,
@@ -109,7 +107,6 @@ std::vector<seal::Ciphertext> input_RMSNorm(
   seal::Evaluator evaluator(context, encoder);
   const double scale = enc_x.front().scale();
 
-  // Sum x_i^2 first, then perform one lazy relinearization/rescale.
   seal::Ciphertext sum_squared;
   for (std::size_t feature = 0; feature < enc_x.size(); ++feature) {
     seal::Ciphertext squared;
@@ -206,9 +203,6 @@ seal::Ciphertext compute_packed_inverse_rms(
   const auto statistics_parms_id = statistics_context_data->parms_id();
   const double scale = enc_x.front().scale();
 
-  // Sum all squared ciphertext blocks. Relinearize before RotateMerge because
-  // Galois rotations require a size-2 ciphertext. Only temporary copies are
-  // moved to statistics_chain_index; enc_x retains its original level.
   const int thread_count = thread_count_for(enc_x.size());
   std::vector<seal::Ciphertext> partial_sums(
       static_cast<std::size_t>(thread_count));
@@ -424,8 +418,6 @@ std::vector<seal::Ciphertext> apply_packed_inverse_rms(
   return output;
 }
 
-// Input is row packed: ciphertext = feature / 128 and
-// slot = (feature % 128) * batch_size + batch.
 std::vector<seal::Ciphertext> post_attn_RMSNorm(
     std::vector<seal::Ciphertext> &enc_att,
     seal::SEALContext &context,

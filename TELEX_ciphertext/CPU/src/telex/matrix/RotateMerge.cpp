@@ -6,9 +6,6 @@
 
 namespace telex {
     using namespace seal;
-    // rotate and merge in log2(input_size) steps in default.
-    // This function assume the input is full and rotate will wrap around.
-    // If step is not euqal to 0, then rotate & merge in step <= log2(input_size) steps.
     seal::Ciphertext RotateMerge(
         const seal::Ciphertext &input,
         const seal::SEALContext &context,
@@ -21,7 +18,7 @@ namespace telex {
         size_t slot_count = encoder.slot_count();
 
         size_t full_step = std::ceil(std::log2(slot_count / model_params.bsz));
-        size_t step_; // log2(128) = 7
+        size_t step_;
         if (step == 0) {
             step_ = full_step;
         } else {

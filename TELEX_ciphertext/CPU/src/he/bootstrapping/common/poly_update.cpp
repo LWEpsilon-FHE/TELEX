@@ -441,7 +441,7 @@ void poly_decompose_integrate(int deg, int input_type, RR input_scale, vector<RR
       T[pow2(i) * b].copy(Polynomial(pow2(i) * b));
       geneTi(T[pow2(i) * b], pow2(i) * b, output_type, output_scale);
     }
-  } else if (eval_type == evaltype::oddbaby)  // comptype = 3
+  } else if (eval_type == evaltype::oddbaby)
   {
     for (int i = 0; i <= m - 1; i++) {
       T[pow2(i)].copy(Polynomial(pow2(i)));
@@ -464,7 +464,7 @@ void poly_decompose_integrate(int deg, int input_type, RR input_scale, vector<RR
   else
     pt[1].copy(Polynomial(deg, coeff, "cheb"));
   if (input_type == 1)
-    pt[1].cheb_to_power();  // input_type = 0 means power basis, no need to perform cheb_to_power
+    pt[1].cheb_to_power();
   else if (input_type == 2)
     pt[1].cheb_to_power_scale(input_scale);
 
@@ -474,7 +474,7 @@ void poly_decompose_integrate(int deg, int input_type, RR input_scale, vector<RR
 
   for (int i = 0; i <= tree.depth; i++) {
     for (int j = pow2(i); j < pow2(i + 1); j++) {
-      if (tree.tree[j] > 0) divide_poly(pt[2 * j + 1], pt[2 * j], pt[j], T[tree.tree[j]]);  // pt[j]'s chebcoeff not set
+      if (tree.tree[j] > 0) divide_poly(pt[2 * j + 1], pt[2 * j], pt[j], T[tree.tree[j]]);
     }
   }
 

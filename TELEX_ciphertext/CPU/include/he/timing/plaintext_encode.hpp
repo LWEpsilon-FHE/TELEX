@@ -9,9 +9,6 @@
 
 namespace he::plaintext_encode_timing {
 
-// Sum of time spent inside CKKSEncoder::encode calls. In a parallel stage this
-// is worker work, not a wall-time component: encode calls can overlap each
-// other and HE work on other workers.
 struct PlaintextEncodeTiming {
   double work_seconds{};
   std::uint64_t calls{};
@@ -35,9 +32,6 @@ void record_plaintext_encode(
 
 } // namespace detail
 
-// Installs one process-wide collector so OpenMP workers spawned by an online
-// stage contribute to the same record. Scopes must not overlap or nest. The
-// caller must join every worker before finish/destruction.
 class ScopedPlaintextEncodeTiming {
  public:
   explicit ScopedPlaintextEncodeTiming(PlaintextEncodeTiming &timing);
@@ -86,7 +80,6 @@ void measure_plaintext_encode(Callable &&callable) {
           std::chrono::steady_clock::now() - start));
 }
 
-// Covers every CKKSEncoder::encode overload without modifying SEAL itself.
 template <typename... Args>
 void encode_plaintext(
     const seal::CKKSEncoder &encoder, Args &&...args) {

@@ -16,10 +16,6 @@
 namespace telex::nonlinear {
 namespace {
 
-// Generated offline from the degree-31 Chebyshev interpolant on [-12, 12].
-// These are the low-to-high power coefficients of Q(u), where
-// u = T_2(x / 12) = x^2 / 72 - 1. Keeping u in [-1, 1] avoids the tiny
-// high-order coefficients and cancellation caused by using raw x^2.
 constexpr std::array<double, kSiluPowerCoefficientCount>
     kPreprocessedSiluCoefficients{{
 #include "silu_coefficients.inc"
@@ -134,7 +130,6 @@ seal::Ciphertext evaluate_silu_ciphertext(
     evaluator.add_inplace(result, aligned);
   };
 
-  // Normalize the even variable to u=T_2(x/12)=x^2/72-1 in [-1,1].
   seal::Ciphertext u = square_and_rescale(enc_x);
   seal::Plaintext inverse_seventy_two;
   he::plaintext_encode_timing::encode_plaintext(
@@ -148,7 +143,6 @@ seal::Ciphertext evaluate_silu_ciphertext(
       encoder, 1.0, u.parms_id(), scale, one);
   evaluator.sub_plain_inplace(u, one);
 
-  // P_i = b_{2i} + b_{2i+1}u.
   std::vector<seal::Ciphertext> p(8);
   for (std::size_t index = 0; index < p.size(); ++index) {
     seal::Plaintext odd_coefficient;
@@ -168,7 +162,6 @@ seal::Ciphertext evaluate_silu_ciphertext(
 
   const seal::Ciphertext u_squared = square_and_rescale(u);
 
-  // Q_i = P_{2i} + u^2 P_{2i+1}.
   std::vector<seal::Ciphertext> q(4);
   for (std::size_t index = 0; index < q.size(); ++index) {
     q[index] = multiply_and_rescale(p[2 * index + 1], u_squared);
@@ -177,7 +170,6 @@ seal::Ciphertext evaluate_silu_ciphertext(
 
   const seal::Ciphertext u_fourth = square_and_rescale(u_squared);
 
-  // R_i = Q_{2i} + u^4 Q_{2i+1}.
   std::vector<seal::Ciphertext> r(2);
   for (std::size_t index = 0; index < r.size(); ++index) {
     r[index] = multiply_and_rescale(q[2 * index + 1], u_fourth);
@@ -186,11 +178,9 @@ seal::Ciphertext evaluate_silu_ciphertext(
 
   const seal::Ciphertext u_eighth = square_and_rescale(u_fourth);
 
-  // even_part = R_0 + u^8 R_1.
   seal::Ciphertext output = multiply_and_rescale(r[1], u_eighth);
   add_lower_level(output, r[0]);
 
-  // SiLU(x)-SiLU(-x)=x, so x/2 is the only non-zero odd component.
   seal::Plaintext one_half;
   he::plaintext_encode_timing::encode_plaintext(
       encoder, 0.5, enc_x.parms_id(), scale, one_half);

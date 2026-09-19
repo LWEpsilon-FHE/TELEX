@@ -153,7 +153,6 @@ Ciphertext invert_sqrt(Ciphertext x, int d_newt, int d_gold,
   CKKSEncoder encoder(seal_context);
   Evaluator evaluator(seal_context, encoder);
 
-
   Ciphertext res = initGuess(x, seal_context);
   Ciphertext y = newtonIter(x,res,d_newt,seal_context,relin_keys);
   Ciphertext sqrt_inv = goldSchmidtIter(x,y,d_gold,seal_context,relin_keys);

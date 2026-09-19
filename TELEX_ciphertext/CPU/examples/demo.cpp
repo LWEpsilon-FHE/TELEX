@@ -98,7 +98,6 @@ double projection_error(Fixture &f, const std::vector<Cipher> &output,
 }
 
 int smoke() {
-  // Fixed seeds exercise sparse-key generation independently of CKKS arithmetic.
   for (std::uint64_t trial = 0; trial < 64; ++trial) {
     seal::EncryptionParameters key_params(seal::scheme_type::ckks);
     key_params.set_poly_modulus_degree(1024);
@@ -245,7 +244,6 @@ int decode(std::size_t layers, std::size_t steps, bool small) {
   bootstrap.generate_LT_coefficient_3();
 
   telex::TransformerLayerWeights weights(params, "Mock");
-  // Fixed synthetic fixture: total residual strength does not grow with depth.
   for (auto *weight : {&weights.W_o, &weights.W_down})
     for (auto &row : *weight)
       for (double &value : row) value /= static_cast<double>(layers);

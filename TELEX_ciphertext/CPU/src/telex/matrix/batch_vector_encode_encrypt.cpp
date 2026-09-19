@@ -5,15 +5,6 @@
 
 namespace telex {
 
-// Case: LLaMA-3.2-3B,
-// hidden_size = 3072, head_size = 128
-// query_num_heads = 24, key_value_num_heads = 8 (GQA)
-// num_layers = 28
-// intermediate_size = 8192
-// prefill_sequence_length = 128
-// batch_size = 256
-// Ring dimension = 65536, slot_count = 32768
-// input size (256, 3072)
 std::vector<seal::Ciphertext> batch_vector_encode_encrypt_feature(
     const Matrix &input,
     const seal::SEALContext &context,
@@ -27,7 +18,6 @@ std::vector<seal::Ciphertext> batch_vector_encode_encrypt_feature(
     seal::Encryptor encryptor(context, public_key);
     size_t slot_count = encoder.slot_count();
 
-    // check size
     if (bsz * pre_fill_sequence_length > slot_count) {
         throw std::invalid_argument("bsz * pre_fill_sequence_length exceeds slot count");
     }
@@ -64,8 +54,6 @@ std::vector<seal::Ciphertext> batch_vector_encode_encrypt_sequence(
     seal::Encryptor encryptor(context, public_key);
     size_t slot_count = encoder.slot_count();
 
-    // each ciphertext can store slot_count / bsz
-    // so total number of ciphertexts is column_size / (slot_count / bsz)
     std::size_t bsz = input.size();
     std::size_t capacity_per_ct = slot_count / input.size();
     std::size_t num_cts = input[0].size() / capacity_per_ct;
@@ -85,7 +73,6 @@ std::vector<seal::Ciphertext> batch_vector_encode_encrypt_sequence(
     return output;
 }
 
-// [128,] --each element repeats bsz times--> [128*bsz,], 128*bsz <= slot_count
 std::vector<double> batch_matrix_encode(
     const std::vector<double>& input,
     std::size_t bsz

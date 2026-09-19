@@ -587,7 +587,7 @@ estimate_stage_operations(const DecodeProfile &profile,
 
   OperationCount softmax;
   softmax.ciphertext_ciphertext_multiplications =
-      9 * profile.num_heads; // 4 squares + 4 products + l * inverse.
+      9 * profile.num_heads;
   softmax.relinearizations = 9 * profile.num_heads;
   softmax.rescales = 9 * profile.num_heads;
   result.push_back(stage(DecodeStage::softmax_normalization, softmax,

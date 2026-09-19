@@ -42,7 +42,7 @@ void Remez::initialize() {
   size_t n, m, remain, t;
   n = deg + 1;
   t = inter_num;
-  m = (n + 1 + t - 1) / t;  // ceiling of (n+1)/t
+  m = (n + 1 + t - 1) / t;
   remain = n + 1 - m * (t - 1);
   for (size_t i = 0; i < t - 1; i++) {
     for (size_t j = 0; j < m; j++) {
@@ -122,8 +122,6 @@ int Remez::getextreme() {
       ext_count++;
     }
   }
-
-
 
   if (ext_count < deg + 2) {
     cout << "Couldn't find all the extreme points! " << endl;

@@ -7,7 +7,6 @@
 
 namespace telex::nonlinear {
 
-// l = sum(e^score*V), u = sum(e^score), output = l/u
 seal::Ciphertext softmax(
     seal::Ciphertext &u,
     seal::Ciphertext &l,

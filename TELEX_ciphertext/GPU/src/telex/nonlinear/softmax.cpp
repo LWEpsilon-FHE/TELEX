@@ -92,9 +92,9 @@ PhantomCiphertext inverse(he::gpu::Runtime &runtime,
   auto y = runtime.deep_copy(worker, input);
   ::sub_plain_inplace(worker.context(), y, one, worker.stream().native());
   ::negate_inplace(worker.context(), y, worker.stream().native());
-  y.set_scale(scale); // y = 1 - input
+  y.set_scale(scale);
   auto result = runtime.deep_copy(worker, y);
-  add_plain_inplace(worker, result, one); // 2 - input
+  add_plain_inplace(worker, result, one);
   result.set_scale(scale);
 
   for (int iteration = 0; iteration < iterations; ++iteration) {

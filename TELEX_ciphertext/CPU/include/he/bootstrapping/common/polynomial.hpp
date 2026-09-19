@@ -39,7 +39,7 @@ class Polynomial {
   void addinplace(Polynomial &poly);
   void subtinplace(Polynomial &poly);
 
-  void change_variable_scale(NTL::RR scale);  // f_new(x) = f(x / scale)
+  void change_variable_scale(NTL::RR scale);
   void generate_poly_heap_manual(long k, long m);
   void generate_poly_heap();
   void generate_poly_heap_odd();

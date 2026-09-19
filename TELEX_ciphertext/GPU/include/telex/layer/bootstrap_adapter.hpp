@@ -13,7 +13,7 @@ namespace telex::layer {
 struct BootstrapBarrierConfig {
   he::gpu::LogicalLevel input_level{0};
   he::gpu::LogicalLevel output_level{20};
-  double expected_output_scale = 70368744177664.0; // 2^46
+  double expected_output_scale = 70368744177664.0;
   std::size_t expected_batch_size{};
   std::size_t requested_workers{1};
 

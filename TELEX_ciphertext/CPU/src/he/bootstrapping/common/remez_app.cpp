@@ -76,7 +76,7 @@ RR GetError(int d, RR t, bool is_first_function, int type, RR scale) {
   }
 
   num = 500;
-  RRprec = 1500;  // for deg 64. RRprec >= 1500 approximately. But, if tau > 1/2, RRprec = 300 is ok.
+  RRprec = 1500;
 
   RR::SetPrecision(RRprec);
   sc = t / static_cast<RR>(num);

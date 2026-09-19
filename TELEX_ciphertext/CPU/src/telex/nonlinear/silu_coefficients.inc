@@ -1,5 +1,3 @@
-// Degree-31 SiLU interpolant on [-12,12], generated offline.
-// Q(u) power coefficients in low-to-high order, u=x^2/72-1.
 4.2410106461114392,
 2.1277678693942206,
 -0.55949059641274967,

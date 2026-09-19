@@ -144,7 +144,6 @@ struct DecodeComputeSpanTiming {
 };
 
 struct DecodeComputeTiming {
-  // With host-backed keys these spans include key transfers and stream waits.
   std::vector<DecodeComputeSpanTiming> spans;
   double compute_only_wall_seconds{};
   double operation_wall_seconds{};

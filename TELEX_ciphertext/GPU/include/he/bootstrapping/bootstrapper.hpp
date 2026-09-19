@@ -23,7 +23,7 @@ struct ClassicBootstrapProfile {
   long log_ring_half = 15;
   std::size_t computation_levels = 20;
   std::size_t bootstrap_levels = 14;
-  double final_scale = 70368744177664.0; // 2^46
+  double final_scale = 70368744177664.0;
   long boundary = 25;
   long sin_cos_degree = 59;
   long scale_factor = 2;

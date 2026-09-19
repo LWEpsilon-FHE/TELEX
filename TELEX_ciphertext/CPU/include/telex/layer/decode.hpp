@@ -30,7 +30,6 @@ struct PackedKvToken {
 };
 
 struct PrefixKvCache {
-  // Per KV head, then feature; invalid prefix slots contain encrypted zeros.
   std::vector<std::vector<seal::Ciphertext>> key_cache, value_cache;
 };
 
@@ -49,7 +48,6 @@ std::vector<int> decode_rotation_steps(std::size_t batch_lanes);
 std::vector<double> cache_score_bias(std::size_t slot_count,
     std::size_t batch_lanes, std::size_t valid_tokens, double score_shift);
 
-// One c20 -> c20 transformer layer. No secret key, decryption, or mock refresh.
 std::vector<seal::Ciphertext> decode_layer_forward(
     std::vector<seal::Ciphertext> hidden, DecodeState &state,
     const DecodeArtifacts &artifacts, const ModelParams &params,

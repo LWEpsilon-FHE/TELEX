@@ -30,7 +30,6 @@ struct BsgsPlaintextSetupTiming {
 };
 
 struct BsgsProjectionExecutionTiming {
-  // Plaintext encoding is excluded; host-backed key transfers are included.
   std::size_t worker_threads{};
   double compute_only_wall_seconds{};
   double request_wall_seconds{};

@@ -20,9 +20,6 @@ namespace telex::cache {
 namespace {
 
 int thread_count_for(std::size_t work_items) {
-  // The end-to-end attention implementation parallelizes independent query
-  // heads.  Do not start (or size scratch space for) a feature-reduction team
-  // when this kernel is reached from that outer OpenMP region.
   if (omp_in_parallel()) {
     return 1;
   }
@@ -42,9 +39,6 @@ void rethrow_parallel_errors(
 
 } // namespace
 
-// XW^T with W stored as [out_features][in_features].
-// Cache layout: one ciphertext per output feature; each ciphertext preserves
-// the input slot layout.
 std::vector<seal::Ciphertext> VecPlainMatrixMultCache_full(
     const std::vector<seal::Ciphertext> &enc_vec,
     const Matrix &weight_matrix,
@@ -69,8 +63,6 @@ std::vector<seal::Ciphertext> VecPlainMatrixMultCache_full(
   const int max_threads = std::max(1, omp_get_max_threads());
 
   if (output_size >= static_cast<std::size_t>(max_threads)) {
-    // With enough independent output ciphertexts, parallelizing outputs avoids
-    // partial ciphertext buffers and requires no cross-thread reduction.
     const int thread_count = thread_count_for(output_size);
     std::vector<std::exception_ptr> errors(
         static_cast<std::size_t>(thread_count));
@@ -127,8 +119,6 @@ std::vector<seal::Ciphertext> VecPlainMatrixMultCache_full(
     return output;
   }
 
-  // When there are fewer outputs than available cores, parallelize each
-  // input-feature reduction so a small cache test still uses the whole CPU.
   seal::CKKSEncoder encoder(context);
   seal::Evaluator evaluator(context, encoder);
   const int thread_count = thread_count_for(input_size);
@@ -236,10 +226,6 @@ seal::Ciphertext VecCipherMatrixMultCache_single_head(
     CKKSEncoder encoder(context);
     Evaluator evaluator(context, encoder);
 
-    // The target head has 128 independent q_i * K_i products.  Accumulate a
-    // size-3 ciphertext per worker and combine the worker partials before the
-    // existing lazy relinearization/rescale.  This preserves multiplicative
-    // depth while avoiding a 128-ciphertext term array.
     const int thread_count = thread_count_for(model_params.head_size);
     std::vector<seal::Ciphertext> partial_sums(
         static_cast<std::size_t>(thread_count));
@@ -307,7 +293,6 @@ seal::Ciphertext VecCipherMatrixMultCache_single_head(
           "Cache qK reduction produced no partial results.");
     }
 
-    // lazy relinearization and rescale after the complete input-feature reduction.
     evaluator.relinearize_inplace(output, relin_keys);
     evaluator.rescale_to_next_inplace(output);
 

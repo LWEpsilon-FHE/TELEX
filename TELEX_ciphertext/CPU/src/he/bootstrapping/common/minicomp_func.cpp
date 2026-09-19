@@ -89,14 +89,14 @@ int dep(list<int> &lt) {
   for (iter = lt.begin(); iter != lt.end(); iter++) tot_depth += d[((*iter) - 1) / 2];
   return tot_depth;
 }
-int dep(int deg)  // only odd degrees
+int dep(int deg)
 {
-  int d[32] = {0, 2, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6};  // deg: 1,3,5,7,...,63
+  int d[32] = {0, 2, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6};
   return d[(deg - 1) / 2];
 }
-int mult(int deg)  // only odd degrees
+int mult(int deg)
 {
-  int m[32] = {0, 2, 3, 5, 5, 6, 7, 8, 8, 8, 9, 9, 10, 10, 11, 12, 11, 11, 11, 11, 12, 12, 13, 13, 14, 14, 14, 14, 15, 15, 16, 17};  // deg: 1,3,5,7,...,63
+  int m[32] = {0, 2, 3, 5, 5, 6, 7, 8, 8, 8, 9, 9, 10, 10, 11, 12, 11, 11, 11, 11, 12, 12, 13, 13, 14, 14, 14, 14, 15, 15, 16, 17};
   return m[(deg - 1) / 2];
 }
 
@@ -359,7 +359,7 @@ RR find_extreme(RR (*func)(RR), Point *&ext, int &ext_count, vector<RR> coeff, l
   RR scan_y1;
   RR scan_y2;
   RR maxerr;
-  size_t s = 0;  // this is for optimized sampling
+  size_t s = 0;
 
   RR sc = scan;
   RR origin_sc = sc;

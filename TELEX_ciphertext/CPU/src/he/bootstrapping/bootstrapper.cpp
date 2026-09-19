@@ -570,11 +570,11 @@ void Bootstrapper::genorigcoeff() {
           orig_coeffvec[u][i][1][k * blocklen + j] = 1;
           orig_coeffvec[u][i][1][k * blocklen + j + blocklen / 2] = -current_zeta;
 
-          orig_coeffvec[u][i][0][k * blocklen + j] = 0;                 // index 2 -> 0
-          orig_coeffvec[u][i][0][k * blocklen + j + blocklen / 2] = 1;  // index 2 -> 0
+          orig_coeffvec[u][i][0][k * blocklen + j] = 0;
+          orig_coeffvec[u][i][0][k * blocklen + j + blocklen / 2] = 1;
 
-          orig_coeffvec[u][i][2][k * blocklen + j] = current_zeta;      // index 0 -> 2
-          orig_coeffvec[u][i][2][k * blocklen + j + blocklen / 2] = 0;  // index 0 -> 2
+          orig_coeffvec[u][i][2][k * blocklen + j] = current_zeta;
+          orig_coeffvec[u][i][2][k * blocklen + j + blocklen / 2] = 0;
         }
         current_power = (5 * current_power) % (1 << (i + 3));
         current_zeta = polar(1.0, current_theta * current_power);
@@ -3131,9 +3131,9 @@ void Bootstrapper::bootstrap_sparse_hoisting(Ciphertext &rtncipher, Ciphertext &
 
   bootstrap_timing::encode_plaintext(
       encoder, 1.0 / (boundary_K * (1 << (logNh - logn))),
-      cipher.scale(), tmpplain);  // scale of tmpplain = Delta
+      cipher.scale(), tmpplain);
   evaluator.mod_switch_to_inplace(tmpplain, cipher.parms_id());
-  evaluator.multiply_plain_inplace(cipher, tmpplain);  // scale of cipher = Delta^2
+  evaluator.multiply_plain_inplace(cipher, tmpplain);
 
   Ciphertext rtn;
   coefftoslot_hoisting(rtn, cipher);
@@ -3153,9 +3153,9 @@ void Bootstrapper::bootstrap_full_hoisting(Ciphertext &rtncipher, Ciphertext &ci
 
   bootstrap_timing::encode_plaintext(
       encoder, 1.0 / boundary_K, cipher.scale(),
-      tmpplain);  // scale of tmpplain = Delta
+      tmpplain);
   evaluator.mod_switch_to_inplace(tmpplain, cipher.parms_id());
-  evaluator.multiply_plain_inplace(cipher, tmpplain);  // scale of cipher = Delta^2
+  evaluator.multiply_plain_inplace(cipher, tmpplain);
 
   Ciphertext rtn1, rtn2;
   coefftoslot_full_hoisting(rtn1, rtn2, cipher);
@@ -3183,9 +3183,9 @@ void Bootstrapper::bootstrap_one_depth(Ciphertext &rtncipher, Ciphertext &cipher
 
   bootstrap_timing::encode_plaintext(
       encoder, 1.0 / (boundary_K * (1 << (logNh - logn))),
-      cipher.scale(), tmpplain);  // scale of tmpplain = Delta
+      cipher.scale(), tmpplain);
   evaluator.mod_switch_to_inplace(tmpplain, cipher.parms_id());
-  evaluator.multiply_plain_inplace(cipher, tmpplain);  // scale of cipher = Delta^2
+  evaluator.multiply_plain_inplace(cipher, tmpplain);
 
   Ciphertext rtn;
   coefftoslot_one_depth(rtn, cipher);
@@ -3206,9 +3206,9 @@ void Bootstrapper::bootstrap_more_depth(Ciphertext &rtncipher, Ciphertext &ciphe
 
   bootstrap_timing::encode_plaintext(
       encoder, 1.0 / boundary_K, cipher.scale(),
-      tmpplain);  // scale of tmpplain = Delta
+      tmpplain);
   evaluator.mod_switch_to_inplace(tmpplain, cipher.parms_id());
-  evaluator.multiply_plain_inplace(cipher, tmpplain);  // scale of cipher = Delta^2
+  evaluator.multiply_plain_inplace(cipher, tmpplain);
 
   Ciphertext rtn1, rtn2;
   coefftoslot_full_mul_first(rtn1, rtn2, cipher);
