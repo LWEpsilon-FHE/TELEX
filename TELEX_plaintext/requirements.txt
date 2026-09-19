@@ -6,3 +6,4 @@ numpy>=1.26
 scipy>=1.13
 scikit-learn>=1.5
 accelerate>=1.0
+datasets>=3.6,<5
