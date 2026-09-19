@@ -10,10 +10,8 @@ python -m pip install -r requirements.txt
 
 ## 2. How to run
 
-Download and prepare ID [GSM8K-Aug](https://huggingface.co/datasets/zen-E/GSM8k-Aug)
-train/dev/test and OOD [GSM-Hard](https://huggingface.co/datasets/reasoning-machines/gsm-hard),
-[MultiArith](https://huggingface.co/datasets/ChilleD/MultiArith), and
-[SVAMP](https://huggingface.co/datasets/ChilleD/SVAMP) evaluation sets.
+Download and prepare ID GSM8K-Aug train/dev/test and OOD GSM-Hard,
+MultiArith, and SVAMP evaluation sets.
 
 ```bash
 python prepare_data.py --output results/data
