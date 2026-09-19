@@ -4,6 +4,7 @@
 #include "telex/matrix/VecMatrixMult.hpp"
 #include "telex/matrix/batch_vector_encode_encrypt.hpp"
 #include "telex/types.hpp"
+#include "local_projection.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -96,6 +97,22 @@ int main() {
     auto wide_encrypted = telex::batch_vector_encode_encrypt_sequence(wide_input, runtime, scale, {2});
     auto result = telex::vector::VecPlainMatrixMult_diag_bsgs(wide_encrypted, down_cache, runtime, params);
     double down_error = check(result, wide_input, down, runtime);
+
+    LocalBsgsProjectionExecutor prepared(runtime);
+    prepared.prepare_bsgs({&gate_cache, &up_cache}, params, {2}, scale);
+    prepared.prepare_bsgs({&down_cache}, params, {2}, scale);
+    prepared.seal_plaintext_setup();
+    runtime.reset_encoding_timing();
+    auto prepared_pair = prepared.project_bsgs(encrypted, {&gate_cache, &up_cache}, params);
+    auto prepared_down = prepared.project_bsgs(wide_encrypted, {&down_cache}, params);
+    if (runtime.encoding_timing().calls != 0)
+      throw std::runtime_error("prepared projection performed online encoding");
+    std::vector<PhantomCiphertext> prepared_gate, prepared_up;
+    prepared_gate.push_back(std::move(prepared_pair.ciphertexts[0]));
+    prepared_up.push_back(std::move(prepared_pair.ciphertexts[1]));
+    gate_error = std::max(gate_error, check(prepared_gate, input, gate, runtime));
+    up_error = std::max(up_error, check(prepared_up, input, up, runtime));
+    down_error = std::max(down_error, check(prepared_down.ciphertexts, wide_input, down, runtime));
     std::cout << "PASS threads=" << config.workers
               << " fused_bsgs=" << layout.baby_step_count << 'x' << layout.giant_step_count
               << " down_bsgs=" << down_cache.baby_step_count() << 'x' << down_cache.giant_step_count()

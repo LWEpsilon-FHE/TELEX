@@ -1,43 +1,32 @@
-# GPU ciphertext algorithms
+# GPU ciphertext experiment
 
-Requires CMake 3.22+, CUDA 11.8+, a CUDA GPU, NTL and GMP. Phantom and the
-classic bootstrap dependency are included under their original licenses.
+## 1. Requirements and installation
+
+Requires CMake 3.22+, CUDA 11.8+, a CUDA GPU, NTL and GMP; Phantom is bundled.
 
 ```bash
+sudo apt install cmake g++ libntl-dev libgmp-dev
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DTELEX_CUDA_ARCHITECTURES=90
 cmake --build build -j4
-./build/bin/telex_gpu_demo
-TELEX_GPU_THREADS=4 ./build/bin/telex_gpu_demo
+```
+
+Use your GPU architecture, `CUDACXX=/path/to/nvcc` if needed, and `-DTELEX_USE_GOLD=ON` for GNU gold.
+
+## 2. How to run
+
+```bash
+./build/bin/telex_gpu_e2e --profile target --layers 1 --steps 6 --threads 2 --device 0 --helpers 1,2
+TELEX_BOOTSTRAP_KEY_STORAGE=host ./build/bin/telex_gpu_e2e --profile target --layers 1 --steps 6 --threads 2
+./build/bin/telex_gpu_e2e --profile small --layers 1 --steps 6 --threads 2
 ctest --test-dir build --output-on-failure
 ```
 
-Set the CUDA architecture for your GPU. Use `CUDACXX=/path/to/nvcc` if CUDA
-is not on PATH; `-DTELEX_USE_GOLD=ON` selects GNU gold when needed.
-The small encrypted example checks fused gate/up baby-rotation reuse and both
-BSGS layouts against direct plaintext multiplication. It needs no model weights.
+## 3. Parameters
 
-```bash
-TELEX_BOOTSTRAP_KEY_STORAGE=host ./build/bin/telex_gpu_demo
-./build/bin/key_storage_test --bootstrap
-```
+- `--profile target`: LLaMA-3.2-3B shapes, repeating synthetic BSGS weights, setup-preencoded projections; requires high-memory GPUs.
+- `--profile small`: every stage and real bootstrap at reduced, non-secure correctness parameters; exact plaintext checks and online encoding. Add `--preencode` to check setup encoding too.
+- `--layers 1 --steps 1..6`: one transformer layer with connected encrypted hidden states and persistent KV tails, not a 28-layer run.
+- `--threads 1|2|4`, `--device N`, `--helpers 1,2`: application workers/device and optional bootstrap GPUs.
+- `TELEX_BOOTSTRAP_KEY_STORAGE=host|device`: host RAM or GPU evaluation keys; defaults to host without helpers and device with helpers. Active ciphertexts/scratch remain on GPU.
 
-`TELEX_BOOTSTRAP_KEY_STORAGE=device` (default) keeps evaluation keys on GPU.
-`host` stores generated rotation/relinearization keys in CPU RAM and stages
-one active key per consumer on its CUDA stream; it does not regenerate keys
-or decrypt ciphertexts. It also applies to local and auxiliary-GPU bootstrap
-key generation. Bootstrap LT coefficient vectors are already host-resident.
-Context, ciphertexts, active key replicas and arithmetic scratch still require
-GPU memory. Host mode includes key transfer/wait costs and is not the original
-resident-cache timing result; it does not by itself establish full-model
-single-GPU memory feasibility.
-
-The optional `--bootstrap` check uses `N=65536`, about 70 GiB host RAM and
-one GPU. A measured run stored 59.06 GiB of keys on host, used a 2.71 GiB
-GPU allocator peak, and refreshed all 32768 slots with maximum error
-`1.05e-4`. This tests one bootstrap, not a full model run.
-
-Core APIs in `include/telex/` cover fused projections, cache/vector attention,
-scaled nonlinear functions, encrypted CODI projection, and connected decode.
-`LocalBootstrapExecutor` uses the application GPU; `MultiGpuBootstrapExecutor`
-uses selected helper GPUs. Exported float32 weights are loaded by
-`experiment::FixedFloat32ModelLoader` from the separate ciphertext archive.
+Both target modes exclude setup/validation; execution time includes host key transfers or auxiliary-GPU communication. Host mode is slower and still requires substantial GPU/host memory.

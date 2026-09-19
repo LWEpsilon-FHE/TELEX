@@ -1,38 +1,45 @@
 # Plaintext latent transfer
 
-Core CODI latent recurrence, residual latent adapters, HP/L2C objectives, candidate
-scoring, and the frozen HP/L2C selector. Six post-projection server states condition
-each client. Server prefix padding remains masked throughout recurrence.
+## 1. Requirements and installation
+
+Python 3.10+ and a CUDA GPU for full-model training; weights and data are separate.
 
 ```bash
 python -m pip install -r requirements.txt
-python smoke.py
 ```
 
-The CPU smoke uses small random Llama models and exercises six-step server inference,
-client training/backpropagation, candidate scoring, and label-blind selector replay.
-It is a functional test, not an accuracy result.
+## 2. How to run
 
-With the separately distributed client weights and a latent cache:
+CPU smoke: `python smoke.py`. Training below uses independently initialized branches
+and the main objectives; it does not recreate historical checkpoint selection.
+Prepare disjoint `train.json`, `dev.json`, `test.json` arrays (`question`, `answer`, `cot`).
 
 ```bash
-python evaluate.py --bundle /path/to/llama_clients \
-  --base-model /path/to/Llama-3.2-1B-Instruct \
-  --cache /path/to/cache.pt --device cuda --limit 1
+for split in train dev test; do
+  python server.py --checkpoint /path/to/SIM_COT-LLaMA3-CODI-3B \
+    --base-config /path/to/Llama-3.2-3B-Instruct --data /path/to/$split.json \
+    --output results/$split.pt --device cuda
+done
+python training.py --branch l2c --base-model /path/to/Llama-3.2-1B-Instruct \
+  --cache results/train.pt --output results/clients/l2c --epochs 1 --device cuda
+python training.py --branch hp --base-model /path/to/Llama-3.2-1B-Instruct \
+  --cache results/train.pt --output results/clients/hp --epochs 1 --device cuda
+python fit_selector.py --bundle results/clients --base-model /path/to/Llama-3.2-1B-Instruct \
+  --dev-cache results/dev.pt --device cuda
+python evaluate.py --bundle results/clients --base-model /path/to/Llama-3.2-1B-Instruct \
+  --cache results/test.pt --device cuda
 ```
 
-The bundle contains `hp/`, `l2c/`, and `selector.json`; each branch contains
-`inference_config.json`, `interlat_adapter.pt`, and its PEFT `base_model/` directory.
-The cache contains `question`, `answer`, and `teacher_latents_post_prj` of shape
-`[samples, 6, 3072]`. Omit `--limit` for full evaluation. The selector is never
-refit on evaluation labels.
+To evaluate released weights, use the extracted client bundle in `evaluate.py`;
+keep its selector frozen and skip training/calibration.
 
-To export that cache from JSON rows with `question`, `answer`, and optional `cot`:
+## 3. Parameters
 
-```bash
-python server.py --checkpoint /path/to/SIM_COT-LLaMA3-CODI-3B \
-  --base-config /path/to/Llama-3.2-3B-Instruct \
-  --data /path/to/questions.json --output results/cache.pt --device cuda
-```
-
-Weights and datasets are not included. The original model and dataset licenses apply.
+- Defaults: batch 4 × accumulation 4, AdamW LR `2e-5`, decay `0.01`, 3% cosine warmup;
+  LoRA rank/alpha/dropout `16/32/0.05`, seeds L2C/HP `67/11`.
+- `--init-checkpoint /path/to/bundle/l2c` (or `hp`) continues a saved branch.
+- HP freezes its decoder; `--train-decoder` enables decoder LoRA updates.
+- `--gradient-checkpointing` reduces memory; `--max-updates` limits training.
+- Selector: development-only 2500-row fit, remaining rows for calibration.
+- Cache: `question`, `answer`, `cot`, `teacher_latents_post_prj` `[samples,6,3072]`.
+- Evaluation: `--limit 1` runs one example.

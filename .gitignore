@@ -8,6 +8,9 @@
 weights/
 models/
 results/
+outputs/
+checkpoints/
+artifacts/
 *.pt
 *.pth
 *.safetensors

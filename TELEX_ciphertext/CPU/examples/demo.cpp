@@ -192,6 +192,9 @@ int smoke() {
 }
 
 int decode(std::size_t steps, bool small) {
+  std::cout << "E2E profile=" << (small ? "small" : "target")
+            << " layers=1 steps=" << steps
+            << " threads=" << omp_get_max_threads() << std::endl;
   const std::size_t n = small ? 4096 : 65536;
   const long log_slots = small ? 11 : 15;
   Fixture f(n, true);
@@ -230,12 +233,14 @@ int decode(std::size_t steps, bool small) {
     telex::ciphertext_vector::mod_switch_to_chain(state.key_cache[head], 20, f.context);
     telex::ciphertext_vector::mod_switch_to_chain(state.value_cache[head], 20, f.context);
   }
+  double total_seconds = 0.0;
   for (std::size_t step = 0; step < steps; ++step) {
     const auto artifacts = telex::layer::prepare_decode_artifacts(weights, params, state.valid_prefix_tokens + step);
     const auto start = std::chrono::steady_clock::now();
     hidden = telex::layer::decode_layer_forward(std::move(hidden), state, artifacts, params,
         f.context, f.relin, f.rotations, bootstrap, std::min(24, omp_get_max_threads()));
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    total_seconds += seconds;
     if (small) exact = reference::layer(std::move(exact), exact_tail, weights, params, state.valid_prefix_tokens);
     double maximum = 0.0, error_squared = 0.0, exact_squared = 0.0;
     double observed_squared = 0.0, dot = 0.0;
@@ -266,6 +271,9 @@ int decode(std::size_t steps, bool small) {
     }
     std::cout << std::endl;
   }
+  std::cout << "E2E_COMPLETE layers=1 steps=" << steps
+            << " layer_invocations=" << steps
+            << " online_seconds_encoding_included=" << total_seconds << std::endl;
   return 0;
 }
 } // namespace
@@ -273,10 +281,28 @@ int decode(std::size_t steps, bool small) {
 int main(int argc, char **argv) {
   try {
     omp_set_dynamic(0);
-    if (argc == 1 || std::string(argv[1]) == "--smoke") return smoke();
-    if (std::string(argv[1]) == "--decode" || std::string(argv[1]) == "--decode-small")
-      return decode(argc > 2 ? std::stoul(argv[2]) : 6, std::string(argv[1]) == "--decode-small");
-    throw std::invalid_argument("usage: telex_cpu [--smoke | --decode [steps] | --decode-small [steps]]");
+    const char *usage = "usage: telex_cpu --profile target|small --layers 1 --steps 6 --threads N\n";
+    if (argc == 1) { std::cout << usage; return 0; }
+    if (argc == 2 && std::string(argv[1]) == "--smoke") return smoke();
+    std::string profile = "target";
+    std::size_t layers = 1, steps = 6;
+    int threads = std::min(24, omp_get_max_threads());
+    for (int i = 1; i < argc; ++i) {
+      const std::string option = argv[i];
+      if (option == "--help") { std::cout << usage; return 0; }
+      if (++i == argc) throw std::invalid_argument("Missing value for " + option);
+      if (option == "--profile") profile = argv[i];
+      else if (option == "--layers") layers = std::stoul(argv[i]);
+      else if (option == "--steps") steps = std::stoul(argv[i]);
+      else if (option == "--threads") threads = std::stoi(argv[i]);
+      else throw std::invalid_argument("Unknown option: " + option);
+    }
+    if (profile != "target" && profile != "small")
+      throw std::invalid_argument("profile must be target or small");
+    if (layers != 1 || steps == 0 || threads < 1)
+      throw std::invalid_argument("This E2E runs one connected layer with positive steps and threads");
+    omp_set_num_threads(threads);
+    return decode(steps, profile == "small");
   } catch (const std::exception &error) {
     std::cerr << error.what() << '\n';
     return 1;

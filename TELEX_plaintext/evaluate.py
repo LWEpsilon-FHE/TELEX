@@ -7,6 +7,23 @@ import torch
 from runtime import Branch, choose_candidate, numeric_answer
 
 
+def generate_candidates(bundle, base_model, cache, device="cpu", limit=None):
+    latents = cache["teacher_latents_post_prj"]
+    count = len(latents) if limit is None else min(limit, len(latents))
+    predictions, features = {}, {}
+    for name in ("hp", "l2c"):
+        branch = Branch(bundle / name, base_model, device)
+        rows = [
+            branch.predict(cache["question"][i], latents[i : i + 1])
+            for i in range(count)
+        ]
+        predictions[name], features[name] = zip(*rows)
+        del branch
+        if device.startswith("cuda"):
+            torch.cuda.empty_cache()
+    return predictions, features
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bundle", type=Path, required=True)
@@ -17,19 +34,10 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("results/predictions.json"))
     args = parser.parse_args()
     cache = torch.load(args.cache, map_location="cpu", weights_only=True)
-    latents = cache["teacher_latents_post_prj"]
-    count = len(latents) if args.limit is None else min(args.limit, len(latents))
-    predictions, features = {}, {}
-    for name in ("hp", "l2c"):
-        branch = Branch(args.bundle / name, args.base_model, args.device)
-        rows = [
-            branch.predict(cache["question"][i], latents[i : i + 1])
-            for i in range(count)
-        ]
-        predictions[name], features[name] = zip(*rows)
-        del branch
-        if args.device.startswith("cuda"):
-            torch.cuda.empty_cache()
+    predictions, features = generate_candidates(
+        args.bundle, args.base_model, cache, args.device, args.limit
+    )
+    count = len(predictions["hp"])
     selector = json.loads((args.bundle / "selector.json").read_text())
     rows = []
     for i in range(count):

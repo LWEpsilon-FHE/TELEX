@@ -133,7 +133,8 @@ def tune_delta_threshold(
     train_cand: Sequence[Dict[str, Any]],
 ) -> Tuple[float, float]:
     candidates = np.unique(np.quantile(train_delta, np.linspace(0, 1, 201)))
-    candidates = np.concatenate([candidates, [float("inf")]])
+    all_candidate = np.nextafter(float(np.min(train_delta)), -np.inf)
+    candidates = np.concatenate([[all_candidate], candidates, [float("inf")]])
     best_acc = -1.0
     best_t = 0.0
     for t in candidates:
