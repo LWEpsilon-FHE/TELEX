@@ -1,5 +1,6 @@
 # TELEX
 **This is official implementation of You Can’t Read My Mind: Non-Interactive Secure Autoregressive LLM Inference.**
+
 Our code is in these three folders which contain CPU and GPU implementations of TELEX ciphertext experiments and plaintext experiments.  
 - [Ciphertext CPU](TELEX_ciphertext/CPU): CPU implementation of TELEX.
 - [Ciphertext GPU](TELEX_ciphertext/GPU): GPU CUDA implementation of TELEX.
